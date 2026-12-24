@@ -32,7 +32,7 @@ jobs:
       - name: Install Android SDK packages
         run: |
           yes | sdkmanager --licenses
-          sdkmanager "platforms;android-37" "build-tools;37.0.0"
+          sdkmanager "platforms;android-36" "build-tools;36.0.0"
       - name: Sync current PWA into Android app
         run: |
           cp index.html styles.css renderer.js manifest.webmanifest icon.svg sw.js android-app/www/
