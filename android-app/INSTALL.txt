@@ -1,9 +1,9 @@
 Install Pieru Studio on Android
 
-1. Download app-release.apk from the GitHub release page on your Windows computer.
+1. Download app-debug.apk from the GitHub release page on your Windows computer.
 2. Connect your phone by USB and choose File transfer on the phone.
 3. Copy the APK into the phone's Downloads folder.
 4. Open the APK from Downloads and approve installing apps from that source if Android asks.
 5. Tap Install.
 
-USB debugging is not required. This is a directly installable release APK, not Google Play distribution.
+USB debugging is not required. This is a directly installable APK for offline sideloading, not Google Play distribution.
