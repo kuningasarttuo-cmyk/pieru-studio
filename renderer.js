@@ -234,7 +234,10 @@ recordButton.addEventListener("click", async () => {
     recordButton.querySelector("b").textContent = "Pysäytä";
   } catch (error) {
     recordStatus.textContent = "Mikrofonivirhe";
-    alert("Mikrofonia ei voitu käyttää. Tarkista Windowsin mikrofonilupa.");
+    const android = /Android/i.test(navigator.userAgent);
+    alert(android
+      ? "Mikrofonia ei voitu käyttää. Hyväksy mikrofonilupa Androidin Sovellusasetukset-valikosta."
+      : "Mikrofonia ei voitu käyttää. Tarkista selaimen ja tietokoneen mikrofonilupa.");
   }
 });
 

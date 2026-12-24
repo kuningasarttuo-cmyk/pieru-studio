@@ -1,4 +1,4 @@
-const CACHE = "pieru-studio-v3";
+const CACHE = "pieru-studio-v4";
 const ASSETS = ["./", "./index.html", "./styles.css", "./renderer.js", "./manifest.webmanifest", "./icon.svg"];
 
 self.addEventListener("install", event => {

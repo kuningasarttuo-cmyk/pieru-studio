@@ -211,3 +211,102 @@ aside { grid-template-rows: auto minmax(180px, 1fr); align-content: start; }
 .ghost { background: #292929; color: #cfcfcf; border: 1px solid #3a3a3a; padding: 9px 12px; }
 .add-timer-row { display: block; margin: 8px 14px 0; width: calc(100% - 28px); min-height: 48px; border: 1px solid #f1b85f; border-radius: 9px; background: #eda44e; color: #171717; cursor: pointer; font: inherit; font-size: 16px; font-weight: 800; }
 .timer-start { display: block; margin: 12px 14px 0; width: calc(100% - 28px); min-height: 56px; font-size: 18px; }
+
+@media (max-width: 760px), (pointer: coarse) {
+  body {
+    min-width: 0;
+    min-height: 100dvh;
+  }
+
+  main {
+    width: 100%;
+    min-height: 100dvh;
+    margin: 0;
+    padding: 6px;
+  }
+
+  header {
+    height: 38px;
+    margin-bottom: 6px;
+  }
+
+  header .eyebrow { display: none; }
+  h1 { font-size: 21px; }
+  header .ghost { padding: 6px 8px; font-size: 12px; }
+
+  .layout {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .left,
+  aside {
+    display: contents;
+  }
+
+  .timer { order: 1; }
+  .recorder { order: 2; }
+  .presets { order: 3; }
+  .library { order: 4; }
+
+  .panel { border-radius: 9px; box-shadow: none; }
+  .panel-title { min-height: 32px; padding: 0 10px; }
+  .panel-title h2 { font-size: 14px; }
+  .panel-title .eyebrow { display: none; }
+
+  .timer { padding-bottom: 6px; }
+  .timer-countdown {
+    margin: 3px 7px 2px;
+    padding: 2px 6px;
+  }
+  .timer-countdown span { font-size: 9px; }
+  .timer-countdown p {
+    font-size: 28px;
+  }
+  .timer-help { display: none; }
+  .timer-queue { gap: 4px; padding: 3px 7px 0; }
+  .timer-row { padding: 5px 7px; }
+  .timer-row-top { margin-bottom: 2px; font-size: 11px; }
+  .timer-row select { height: 32px; margin: 0; padding: 4px 7px; }
+  .timer-delay { gap: 5px; }
+  .timer-delay label { display: grid; grid-template-columns: 24px 1fr; align-items: center; }
+  .timer-delay input { height: 29px; margin: 0; padding: 3px 5px; }
+  .add-timer-row {
+    min-height: 36px;
+    margin: 4px 7px 0;
+    width: calc(100% - 14px);
+    font-size: 13px;
+  }
+  .timer-start {
+    min-height: 40px;
+    margin: 5px 7px 0;
+    width: calc(100% - 14px);
+    padding: 6px;
+    font-size: 15px;
+  }
+
+  .record-visual { height: 28px; }
+  .bars { height: 22px; }
+  .bars i { width: 6px; height: 10px; }
+  .record-button { height: 32px; }
+  .record-button span { width: 13px; height: 13px; }
+
+  .presets { min-height: 0; }
+  .preset-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+    padding: 5px;
+  }
+  .preset {
+    min-height: 36px;
+    padding: 3px 5px;
+  }
+  .preset strong { font-size: 12px; margin-bottom: 3px; }
+  .preset small { font-size: 10px; }
+
+  .recording-list { max-height: 32px; overflow-y: auto; }
+  .recording-row { min-height: 28px; margin: 2px 5px; padding: 2px; }
+  .icon-button { width: 24px; height: 24px; }
+  .empty { padding: 12px; }
+}
