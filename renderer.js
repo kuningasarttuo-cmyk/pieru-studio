@@ -3,7 +3,9 @@ const state = {
   chunks: [],
   recordings: JSON.parse(localStorage.getItem("fartRecordings") || "[]"),
   timerId: null,
-  timerEnd: null
+  timerQueue: [],
+  activeQueue: [],
+  timerStartedAt: null
 };
 
 const presets = [
@@ -18,10 +20,12 @@ const presets = [
 const presetGrid = document.querySelector("#presetGrid");
 const recordingList = document.querySelector("#recordingList");
 const recordingCount = document.querySelector("#recordingCount");
-const timerSound = document.querySelector("#timerSound");
 const recordButton = document.querySelector("#recordButton");
 const recordVisual = document.querySelector("#recordVisual");
 const recordStatus = document.querySelector("#recordStatus");
+const timerQueue = document.querySelector("#timerQueue");
+const timerButton = document.querySelector("#timerButton");
+const timerStatus = document.querySelector("#timerStatus");
 
 function blobToBase64(blob) {
   return new Promise((resolve, reject) => {
@@ -74,8 +78,24 @@ function currentOptions() {
   return presetsOptions + recordingOptions;
 }
 
-function refreshTimerOptions() {
-  timerSound.innerHTML = currentOptions();
+function renderTimerQueue() {
+  timerQueue.innerHTML = state.timerQueue.map((row, index) => `
+    <div class="timer-row" data-row="${index}">
+      <div class="timer-row-top">
+        <span>${index === 0 ? "Ensimmäinen ääni" : `Ääni ${index + 1} · viive edellisestä`}</span>
+        ${state.timerQueue.length > 1 ? `<button class="queue-remove" type="button" data-remove="${index}" aria-label="Poista ääni">×</button>` : ""}
+      </div>
+      <select data-sound="${index}" aria-label="Ääni ${index + 1}">${currentOptions()}</select>
+      <div class="timer-delay">
+        <label>Min<input data-minutes="${index}" type="number" min="0" max="999" value="${row.minutes}" /></label>
+        <label>Sek<input data-seconds="${index}" type="number" min="0" max="59" value="${row.seconds}" /></label>
+      </div>
+    </div>
+  `).join("");
+  state.timerQueue.forEach((row, index) => {
+    const select = timerQueue.querySelector(`[data-sound="${index}"]`);
+    select.value = row.sound;
+  });
 }
 
 function synthPreset(preset) {
@@ -162,10 +182,9 @@ function renderRecordings() {
       state.recordings.splice(index, 1);
       localStorage.setItem("fartRecordings", JSON.stringify(state.recordings));
       renderRecordings();
-      refreshTimerOptions();
     });
   });
-  refreshTimerOptions();
+  renderTimerQueue();
 }
 
 function escapeHtml(value) {
@@ -224,54 +243,92 @@ document.querySelector("#folderButton").addEventListener("click", () => {
   else alert("Nauhoitukset tallentuvat tämän Android-selaimen PWA-tallennustilaan.");
 });
 
-document.querySelector("#timerButton").addEventListener("click", () => {
+document.querySelector("#addTimerRow").addEventListener("click", () => {
+  state.timerQueue.push({ sound: "preset:0", minutes: 0, seconds: 10 });
+  renderTimerQueue();
+});
+
+timerQueue.addEventListener("click", event => {
+  const removeButton = event.target.closest("[data-remove]");
+  if (!removeButton) return;
+  state.timerQueue.splice(Number(removeButton.dataset.remove), 1);
+  renderTimerQueue();
+});
+
+timerQueue.addEventListener("change", event => {
+  const target = event.target;
+  const index = Number(target.dataset.sound ?? target.dataset.minutes ?? target.dataset.seconds);
+  if (!Number.isInteger(index) || !state.timerQueue[index]) return;
+  if (target.dataset.sound !== undefined) state.timerQueue[index].sound = target.value;
+  if (target.dataset.minutes !== undefined) state.timerQueue[index].minutes = Math.min(999, Math.max(0, Number(target.value) || 0));
+  if (target.dataset.seconds !== undefined) state.timerQueue[index].seconds = Math.min(59, Math.max(0, Number(target.value) || 0));
+});
+
+timerButton.addEventListener("click", () => {
   if (state.timerId) {
     clearInterval(state.timerId);
     state.timerId = null;
-    state.timerEnd = null;
-    document.querySelector("#timerButton").textContent = "Aloita ajastus";
-    document.querySelector("#timerStatus").textContent = "Ajastus peruutettu";
+    state.timerStartedAt = null;
+    timerButton.textContent = "Käynnistä äänijono";
+    timerStatus.textContent = "Ajastus peruutettu";
     return;
   }
 
-  const minutes = Math.max(0, Number(document.querySelector("#timerMinutes").value) || 0);
-  const seconds = Math.max(0, Math.min(59, Number(document.querySelector("#timerSeconds").value) || 0));
-  const delay = (minutes * 60 + seconds) * 1000;
-  if (delay <= 0) {
-    document.querySelector("#timerStatus").textContent = "Aseta vähintään 1 sekunti";
+  const queue = [...timerQueue.querySelectorAll(".timer-row")].map((element, index) => ({
+    sound: element.querySelector(`[data-sound="${index}"]`).value,
+    delay: (
+      Number(element.querySelector(`[data-minutes="${index}"]`).value) * 60 +
+      Number(element.querySelector(`[data-seconds="${index}"]`).value)
+    ) * 1000
+  }));
+  if (!queue.length || queue.some(item => item.delay <= 0)) {
+    timerStatus.textContent = "Aseta jokaiselle äänelle vähintään 1 sekunti";
     return;
   }
 
-  state.timerEnd = Date.now() + delay;
-  document.querySelector("#timerButton").textContent = "Peruuta ajastus";
+  let elapsed = 0;
+  state.activeQueue = queue.map(item => {
+    elapsed += item.delay;
+    return { ...item, at: elapsed, played: false };
+  });
+  state.timerStartedAt = Date.now();
+  timerButton.textContent = "Peruuta äänijono";
 
   const update = () => {
-    const remaining = Math.max(0, state.timerEnd - Date.now());
-    if (remaining <= 0) {
+    const elapsedNow = Date.now() - state.timerStartedAt;
+    state.activeQueue.forEach(item => {
+      if (!item.played && elapsedNow >= item.at) {
+        item.played = true;
+        playSelectedSound(item.sound);
+      }
+    });
+    const next = state.activeQueue.find(item => !item.played);
+    if (!next) {
       clearInterval(state.timerId);
       state.timerId = null;
-      document.querySelector("#timerButton").textContent = "Aloita ajastus";
-      document.querySelector("#timerStatus").textContent = "Pieru soi!";
-      playSelectedSound();
+      state.timerStartedAt = null;
+      timerButton.textContent = "Käynnistä äänijono";
+      timerStatus.textContent = "Äänijono valmis!";
       return;
     }
-    const total = Math.ceil(remaining / 1000);
-    document.querySelector("#timerStatus").textContent =
-      `Soi ${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")} päästä`;
+    const total = Math.ceil((next.at - elapsedNow) / 1000);
+    timerStatus.textContent = `Ääni ${state.activeQueue.indexOf(next) + 1} · ${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
   };
 
   update();
   state.timerId = setInterval(update, 250);
 });
 
-function playSelectedSound() {
-  const value = timerSound.value;
+function playSelectedSound(value) {
   if (value.startsWith("preset:")) {
     synthPreset(presets[Number(value.split(":")[1])]);
   } else if (value.startsWith("recording:")) {
-    playRecording(state.recordings[Number(value.split(":")[1])]).catch(() => {});
+    playRecording(state.recordings[Number(value.split(":")[1])]).catch(error => {
+      timerStatus.textContent = `Äänen toisto epäonnistui: ${error.message}`;
+    });
   }
 }
 
+state.timerQueue = [{ sound: "preset:0", minutes: 1, seconds: 0 }];
 renderPresets();
 renderRecordings();

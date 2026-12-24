@@ -174,7 +174,7 @@ aside { grid-template-rows: minmax(280px, 1fr) auto; }
 }
 .empty { color: #777; text-align: center; padding: 40px 12px; font-size: 13px; }
 
-.timer { padding-bottom: 12px; }
+.timer { padding-bottom: 16px; }
 .timer label { color: #aaa; font-size: 12px; }
 .timer select, .timer input {
   width: 100%;
@@ -187,8 +187,16 @@ aside { grid-template-rows: minmax(280px, 1fr) auto; }
   font: inherit;
   outline: none;
 }
-.timer > label, .timer-inputs, .timer > .primary, .timer-status { margin: 12px 14px 0; display: block; }
-.timer-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.timer-help { margin: 14px 16px 8px; color: #aaa; font-size: 13px; line-height: 1.5; }
+.timer-queue { display: grid; gap: 10px; padding: 8px 14px 4px; }
+.timer-row { padding: 11px; background: #252525; border: 1px solid #3a3a3a; border-radius: 10px; }
+.timer-row-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 7px; color: #f0c077; font-size: 13px; font-weight: 700; }
+.timer-row-top label { color: inherit; }
+.timer-row select { margin: 0 0 8px; }
+.timer-delay { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.timer-delay label { font-size: 11px; }
+.timer-delay input { padding: 7px; }
+.queue-remove { padding: 3px 7px; color: #aaa; border: 0; background: transparent; cursor: pointer; font-size: 17px; }
 .primary, .ghost {
   border: 0;
   border-radius: 8px;
@@ -198,4 +206,6 @@ aside { grid-template-rows: minmax(280px, 1fr) auto; }
 }
 .primary { width: calc(100% - 28px); padding: 10px; background: #eda44e; color: #171717; }
 .ghost { background: #292929; color: #cfcfcf; border: 1px solid #3a3a3a; padding: 9px 12px; }
-.timer-status { color: #969696; font-size: 12px; text-align: center; }
+.add-timer-row { display: block; margin: 8px 14px 0; width: calc(100% - 28px); }
+.timer-start { display: block; margin: 12px 14px 0; width: calc(100% - 28px); min-height: 56px; font-size: 18px; }
+.timer-status { min-height: 44px; margin: 13px 14px 0; color: #f7b84b; font-size: 22px; font-weight: 800; text-align: center; }
