@@ -27,6 +27,8 @@ jobs:
           cache-dependency-path: android-app/android/gradle/wrapper/gradle-wrapper.properties
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
       - name: Install Android SDK packages
         run: |
           yes | sdkmanager --licenses
