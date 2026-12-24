@@ -33,6 +33,7 @@ header {
 }
 
 h1 { margin: 0; font-size: 32px; letter-spacing: -1px; }
+.app-version { margin: 2px 0 0; color: #9a9a9a; font-size: 12px; }
 h2 { margin: 0; font-size: 16px; }
 
 .layout {
@@ -226,12 +227,13 @@ aside { grid-template-rows: auto minmax(180px, 1fr); align-content: start; }
   }
 
   header {
-    height: 38px;
+    min-height: 38px;
     margin-bottom: 6px;
   }
 
   header .eyebrow { display: none; }
   h1 { font-size: 21px; }
+  .app-version { display: block; margin-top: 0; font-size: 9px; line-height: 1; color: #b39a72; }
   header .ghost { padding: 6px 8px; font-size: 12px; }
 
   .layout {
