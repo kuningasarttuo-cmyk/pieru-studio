@@ -40,18 +40,21 @@
         </div>
 
         <aside>
+          <div class="panel timer">
+            <div class="panel-title"><div><p class="eyebrow">AJASTETTU TOISTO</p><h2>Äänijono</h2></div></div>
+            <div class="timer-countdown">
+              <span>SEURAAVA ÄÄNI</span>
+              <p id="timerStatus" aria-live="polite">Ei ajastusta</p>
+            </div>
+            <p class="timer-help">Aseta aika ensimmäiseen ääneen ja seuraaville viive edellisestä pierusta.</p>
+            <button id="addTimerRow" class="add-timer-row" type="button">+ Lisää seuraava ääni</button>
+            <div id="timerQueue" class="timer-queue"></div>
+            <button id="timerButton" class="primary timer-start">Käynnistä äänijono</button>
+          </div>
+
           <div class="panel library">
             <div class="panel-title"><h2>Tallennetut</h2><span id="recordingCount">0</span></div>
             <div id="recordingList" class="recording-list"></div>
-          </div>
-
-          <div class="panel timer">
-            <div class="panel-title"><div><p class="eyebrow">AJASTETTU TOISTO</p><h2>Äänijono</h2></div></div>
-            <p class="timer-help">Aseta viive ennen jokaista ääntä. Toinen ääni soi suhteessa edelliseen.</p>
-            <div id="timerQueue" class="timer-queue"></div>
-            <button id="addTimerRow" class="ghost add-timer-row">+ Lisää seuraava ääni</button>
-            <button id="timerButton" class="primary timer-start">Käynnistä äänijono</button>
-            <p id="timerStatus" class="timer-status" aria-live="polite">Ei ajastusta</p>
           </div>
         </aside>
       </section>
