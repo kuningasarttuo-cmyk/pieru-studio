@@ -235,8 +235,13 @@ recordButton.addEventListener("click", async () => {
   } catch (error) {
     recordStatus.textContent = "Mikrofonivirhe";
     const android = /Android/i.test(navigator.userAgent);
+    const reason = error?.name === "NotAllowedError"
+      ? "Android ei myöntänyt mikrofonilupaa."
+      : error?.name === "NotFoundError"
+        ? "Puhelimesta ei löytynyt mikrofonia."
+        : "Mikrofonin käyttö epäonnistui.";
     alert(android
-      ? "Mikrofonia ei voitu käyttää. Hyväksy mikrofonilupa Androidin Sovellusasetukset-valikosta."
+      ? `${reason} Avaa Androidin Sovellusasetukset → Pieru Studio → Luvat → Mikrofoni ja valitse Salli.`
       : "Mikrofonia ei voitu käyttää. Tarkista selaimen ja tietokoneen mikrofonilupa.");
   }
 });
