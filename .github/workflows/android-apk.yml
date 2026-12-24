@@ -39,14 +39,41 @@ jobs:
           cd android-app
           npm ci
           npx cap sync android
+      - name: Restore signing keystore
+        uses: actions/cache@v4
+        id: signing-cache
+        with:
+          path: android-app/signing
+          key: pieru-studio-signing-keystore-v1
+      - name: Create signing keystore
+        if: steps.signing-cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p android-app/signing
+          STORE_PASSWORD="$(openssl rand -hex 24)"
+          KEY_PASSWORD="$(openssl rand -hex 24)"
+          keytool -genkeypair -v \
+            -keystore android-app/signing/pieru-studio.jks \
+            -storepass "$STORE_PASSWORD" \
+            -keypass "$KEY_PASSWORD" \
+            -alias pieru-studio \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=Pieru Studio, OU=Mobile, O=Pieru Studio, C=FI"
+          printf 'store=%s\nkey=%s\n' "$STORE_PASSWORD" "$KEY_PASSWORD" > android-app/signing/signing.properties
       - name: Build APK
-        run: cd android-app/android && ./gradlew --no-daemon assembleDebug
+        run: |
+          STORE_PASSWORD="$(sed -n 's/^store=//p' android-app/signing/signing.properties)"
+          KEY_PASSWORD="$(sed -n 's/^key=//p' android-app/signing/signing.properties)"
+          export ANDROID_KEYSTORE="$GITHUB_WORKSPACE/android-app/signing/pieru-studio.jks"
+          export ANDROID_KEYSTORE_PASSWORD="$STORE_PASSWORD"
+          export ANDROID_KEY_ALIAS="pieru-studio"
+          export ANDROID_KEY_PASSWORD="$KEY_PASSWORD"
+          cd android-app/android && ./gradlew --no-daemon assembleRelease
       - name: Publish APK release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           tag="android-v1.0.${GITHUB_RUN_NUMBER}"
           gh release create "$tag" \
-            android-app/android/app/build/outputs/apk/debug/app-debug.apk \
+            android-app/android/app/build/outputs/apk/release/app-release.apk \
             --title "Pieru Studio Android $tag" \
             --notes-file android-app/INSTALL.txt
