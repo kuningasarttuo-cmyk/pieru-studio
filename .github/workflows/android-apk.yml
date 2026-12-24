@@ -1,0 +1,50 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: android-app/package-lock.json
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+          cache-dependency-path: android-app/android/gradle/wrapper/gradle-wrapper.properties
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+      - name: Install Android SDK packages
+        run: |
+          yes | sdkmanager --licenses
+          sdkmanager "platforms;android-37" "build-tools;37.0.0"
+      - name: Sync current PWA into Android app
+        run: |
+          cp index.html styles.css renderer.js manifest.webmanifest icon.svg sw.js android-app/www/
+          cd android-app
+          npm ci
+          npx cap sync android
+      - name: Build APK
+        run: cd android-app/android && ./gradlew --no-daemon assembleDebug
+      - name: Publish APK release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="android-v1.0.${GITHUB_RUN_NUMBER}"
+          gh release create "$tag" \
+            android-app/android/app/build/outputs/apk/debug/app-debug.apk \
+            --title "Pieru Studio Android $tag" \
+            --notes-file android-app/INSTALL.txt
